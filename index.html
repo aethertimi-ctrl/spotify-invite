@@ -6,7 +6,7 @@
 <title>Aether Timi's Spotify Invite</title>
 <!-- WhatsApp link preview -->
 <meta property="og:title" content="Aether Timi's Spotify Invite">
-<meta property="og:description" content="Send your WhatsApp number to claim my invite link.">
+<meta property="og:description" content="Just a nickname to claim my invite link.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -25,8 +25,8 @@
   .eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b3b3b3;margin-bottom:8px}
   h1{font-size:2.25rem;font-weight:900;line-height:1.05;letter-spacing:-.03em;margin-bottom:12px}
   p{color:#b3b3b3;line-height:1.5;margin-bottom:24px}
-  input[type=tel]{width:100%;padding:16px;border-radius:6px;border:1px solid #727272;background:#121212;color:#fff;font:500 1rem Figtree,system-ui,sans-serif}
-  input[type=tel]:focus{outline:2px solid #fff;border-color:transparent}
+  input[type=text]{width:100%;padding:16px;border-radius:6px;border:1px solid #727272;background:#121212;color:#fff;font:500 1rem Figtree,system-ui,sans-serif}
+  input[type=text]:focus{outline:2px solid #fff;border-color:transparent}
   input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#1ed760}
   label.consent{display:flex;gap:12px;font-size:.85rem;line-height:1.4;color:#b3b3b3;margin:10px 0 18px}
   .btn{display:block;width:100%;padding:16px;border:0;border-radius:999px;background:#1ed760;color:#000;font:700 1rem Figtree,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px;transition:transform .15s,background .15s}
@@ -44,21 +44,17 @@
   <div class="eyebrow">Aether Timi's referral</div>
   <form id="form" novalidate>
     <h1>Your next favourite song is waiting</h1>
-    <p>Enter your WhatsApp number to claim my Spotify referral link.</p>
-    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0801 234 5678 or +234…" aria-label="WhatsApp number">
+    <p>Pick any nickname to claim my Spotify referral link. No phone number needed.</p>
+    <input id="nick" type="text" maxlength="30" autocomplete="off" placeholder="Your nickname" aria-label="Nickname">
     <div class="error" id="error" role="alert"></div>
-    <label class="consent">
-      <input type="checkbox" id="agree">
-      <span>I agree to share my number with Aether Timi on WhatsApp for this invite.</span>
-    </label>
-    <button class="btn" type="submit">Continue</button>
+    <p style="font-size:.85rem;margin:0">Only your nickname is sent to Aether Timi, by email through FormSubmit.</p>
+    <button class="btn" type="submit" id="go">Continue</button>
   </form>
 
   <section id="step2" hidden>
-    <h1>Almost there</h1>
-    <p>Send the message on WhatsApp, then come back here to claim.</p>
-    <a class="btn" id="send" target="_blank" rel="noopener">1. Send on WhatsApp</a>
-    <a class="btn off" id="claim" target="_blank" rel="noopener" aria-disabled="true">2. Claim invite</a>
+    <h1>You're in</h1>
+    <p>Your nickname has been sent. Tap below to claim on Spotify.</p>
+    <a class="btn" id="claim" target="_blank" rel="noopener">Claim invite</a>
   </section>
 
   <small>This is a personal referral page. It is not run by or affiliated with Spotify. Spotify's own terms apply to the offer.</small>
@@ -66,36 +62,36 @@
 
 <script>
   // ===== EDIT THESE =====
-  const MY_WHATSAPP = "2348139342375"; // country code, no "+"
+  const MY_EMAIL = "aethertimi@gmail.com";
   const REFERRAL = "https://open.spotify.com/referral/003988373b4ad855dcb4031adf91c759c0903991f492f9f97b9aea?si=2nEgy4TeQECH6zFAPsJ25A&utm_source=copy-link&locale=en&sv=2";
   // ======================
 
   const $ = id => document.getElementById(id);
 
-  // Accepts Nigerian local numbers (080...) or international (+...)
-  function normalise(raw) {
-    let n = raw.replace(/[\s\-().]/g, "");
-    if (/^0[789][01]\d{8}$/.test(n)) n = "+234" + n.slice(1);
-    return /^\+[1-9]\d{7,14}$/.test(n) ? n : null;
-  }
-
-  $("form").addEventListener("submit", e => {
+  $("form").addEventListener("submit", async e => {
     e.preventDefault();
-    const phone = normalise($("phone").value);
-    if (!phone) return $("error").textContent = "Enter a valid number, e.g. 08012345678 or +447…";
-    if (!$("agree").checked) return $("error").textContent = "Please tick the box to continue.";
+    const nickname = $("nick").value.trim();
+    if (!nickname) return $("error").textContent = "Enter a nickname to continue.";
 
-    const msg = `Hi! I want to claim the Spotify invite. My number is ${phone}`;
-    $("send").href = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-    $("form").hidden = true;
-    $("step2").hidden = false;
-  });
-
-  $("send").addEventListener("click", () => {
-    const claim = $("claim");
-    claim.href = REFERRAL;
-    claim.classList.remove("off");
-    claim.removeAttribute("aria-disabled");
+    $("error").textContent = "";
+    $("go").disabled = true;
+    $("go").textContent = "Sending…";
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${MY_EMAIL}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ _subject: "New Spotify invite request", nickname })
+      });
+      const data = await res.json();
+      if (!res.ok || String(data.success) !== "true") throw new Error(data.message);
+      $("claim").href = REFERRAL;
+      $("form").hidden = true;
+      $("step2").hidden = false;
+    } catch {
+      $("error").textContent = "Couldn't send your nickname. Please try again.";
+      $("go").disabled = false;
+      $("go").textContent = "Continue";
+    }
   });
 </script>
 </body>
