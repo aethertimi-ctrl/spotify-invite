@@ -80,7 +80,7 @@
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ access_key: ACCESS_KEY, subject: "New Spotify invite request", nickname })
+        body: JSON.stringify({ access_key:"96818e3b-91ef-4790-a50a-4a32f5495fb1", subject: "New Spotify invite request", nickname })
       });
       const data = await res.json();
       if (!res.ok || data.success !== true) throw new Error(data.message);
