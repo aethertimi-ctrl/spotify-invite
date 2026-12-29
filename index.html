@@ -47,7 +47,7 @@
     <p>Pick any nickname to claim my Spotify referral link. No phone number needed.</p>
     <input id="nick" type="text" maxlength="30" autocomplete="off" placeholder="Your nickname" aria-label="Nickname">
     <div class="error" id="error" role="alert"></div>
-    <p style="font-size:.85rem;margin:0">Only your nickname is sent to Aether Timi, by email through FormSubmit.</p>
+    <p style="font-size:.85rem;margin:0">Only your nickname is sent to Aether Timi, by email through Web3Forms.</p>
     <button class="btn" type="submit" id="go">Continue</button>
   </form>
 
@@ -62,7 +62,7 @@
 
 <script>
   // ===== EDIT THESE =====
-  const MY_EMAIL = "aethertimi@gmail.com";
+  const ACCESS_KEY = "PASTE_YOUR_WEB3FORMS_KEY";
   const REFERRAL = "https://open.spotify.com/referral/003988373b4ad855dcb4031adf91c759c0903991f492f9f97b9aea?si=2nEgy4TeQECH6zFAPsJ25A&utm_source=copy-link&locale=en&sv=2";
   // ======================
 
@@ -77,13 +77,13 @@
     $("go").disabled = true;
     $("go").textContent = "Sending…";
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${MY_EMAIL}`, {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ _subject: "New Spotify invite request", nickname })
+        body: JSON.stringify({ access_key: ACCESS_KEY, subject: "New Spotify invite request", nickname })
       });
       const data = await res.json();
-      if (!res.ok || String(data.success) !== "true") throw new Error(data.message);
+      if (!res.ok || data.success !== true) throw new Error(data.message);
       $("claim").href = REFERRAL;
       $("form").hidden = true;
       $("step2").hidden = false;
